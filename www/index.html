@@ -1,0 +1,1342 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <meta name="theme-color" content="#2c1b12">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <link rel="manifest" href="manifest.json">
+  <link rel="icon" type="image/svg+xml" href="icon.svg">
+  <title>Ficha D&D 3.5e</title>
+  <style>
+    :root {
+      --bg-leather: #2c1b12;
+      --bg-parchment: #f4e8c1;
+      --bg-card: #fbf5e1;
+      --border-ink: #3b2618;
+      --accent-crimson: #8b1e1e;
+      --accent-gold: #c59b27;
+      --text-main: #1f140d;
+      --text-muted: #5c4332;
+      --readonly-bg: #e6d5a7;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Georgia', 'Times New Roman', serif;
+      background-color: var(--bg-parchment);
+      color: var(--text-main);
+      padding-top: env(safe-area-inset-top);
+      padding-bottom: calc(74px + env(safe-area-inset-bottom));
+      background-image: radial-gradient(rgba(139, 105, 65, 0.12) 1px, transparent 0);
+      background-size: 20px 20px;
+    }
+
+    header {
+      background: linear-gradient(180deg, #1e110a 0%, var(--bg-leather) 100%);
+      color: #f4e8c1;
+      padding: 12px 14px;
+      border-bottom: 3px solid var(--accent-gold);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      box-shadow: 0 3px 8px rgba(0,0,0,0.35);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .brand h1 {
+      margin: 0;
+      font-size: 1.05rem;
+      letter-spacing: 0.5px;
+      color: #f4e8c1;
+    }
+
+    .brand span {
+      background: var(--accent-crimson);
+      color: #fff;
+      font-size: 0.7rem;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-family: sans-serif;
+      font-weight: bold;
+    }
+
+    .header-actions {
+      display: flex;
+      gap: 6px;
+    }
+
+    .btn-top {
+      background: #472d1e;
+      color: #f4e8c1;
+      border: 1px solid var(--accent-gold);
+      border-radius: 6px;
+      padding: 6px 9px;
+      font-size: 0.78rem;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    .btn-top:active {
+      background: var(--accent-crimson);
+    }
+
+    .container {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 10px;
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 2px solid var(--border-ink);
+      border-radius: 8px;
+      padding: 10px;
+      margin-bottom: 12px;
+      box-shadow: 0 2px 5px rgba(44, 27, 18, 0.15);
+    }
+
+    .section-title {
+      background: var(--bg-leather);
+      color: #f4e8c1;
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 1px;
+      padding: 5px 8px;
+      margin: -10px -10px 10px -10px;
+      border-radius: 5px 5px 0 0;
+      border-bottom: 2px solid var(--accent-gold);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .grid-3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 6px; }
+    .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .field label {
+      font-size: 0.65rem;
+      text-transform: uppercase;
+      font-family: sans-serif;
+      font-weight: 700;
+      color: var(--text-muted);
+      margin-bottom: 2px;
+    }
+
+    input[type="text"], input[type="number"], select, textarea {
+      width: 100%;
+      padding: 6px 7px;
+      border: 1.5px solid #8c6d53;
+      border-radius: 5px;
+      background: #fffdf7;
+      color: var(--text-main);
+      font-size: 0.92rem;
+      font-family: inherit;
+    }
+
+    input[type="number"] {
+      text-align: center;
+      font-weight: bold;
+      font-family: sans-serif;
+    }
+
+    input:focus, select:focus, textarea:focus {
+      outline: none;
+      border-color: var(--accent-crimson);
+      box-shadow: 0 0 0 2px rgba(139, 30, 30, 0.18);
+    }
+
+    .calc-box {
+      background: var(--readonly-bg);
+      border: 1.5px solid var(--border-ink);
+      border-radius: 5px;
+      padding: 6px 4px;
+      text-align: center;
+      font-weight: bold;
+      font-family: sans-serif;
+      font-size: 0.95rem;
+      color: var(--accent-crimson);
+      user-select: none;
+    }
+
+    .rollable {
+      cursor: pointer;
+      position: relative;
+      background: #efe0b4;
+      border-color: var(--accent-crimson);
+    }
+
+    .rollable:active {
+      transform: scale(0.96);
+      background: var(--accent-crimson);
+      color: #fff;
+    }
+
+    .btn-dmg-roll {
+      background: var(--accent-crimson);
+      color: #f4e8c1;
+      border: 1.5px solid var(--border-ink);
+      border-radius: 5px;
+      padding: 0 9px;
+      font-size: 0.85rem;
+      font-weight: bold;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      white-space: nowrap;
+    }
+
+    .btn-dmg-roll:active {
+      transform: scale(0.95);
+      background: #5e1212;
+    }
+
+    /* Ability Scores Table */
+    .ability-row {
+      display: grid;
+      grid-template-columns: 1.3fr 0.8fr 0.8fr 0.8fr 0.8fr;
+      gap: 5px;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .ability-tag {
+      background: var(--bg-leather);
+      color: #f4e8c1;
+      padding: 6px;
+      border-radius: 5px;
+      text-align: center;
+    }
+
+    .ability-tag strong {
+      display: block;
+      font-size: 0.9rem;
+      letter-spacing: 0.5px;
+    }
+
+    .ability-tag small {
+      display: block;
+      font-size: 0.62rem;
+      color: #d6c39c;
+      font-family: sans-serif;
+    }
+
+    .col-headers {
+      display: grid;
+      grid-template-columns: 1.3fr 0.8fr 0.8fr 0.8fr 0.8fr;
+      gap: 5px;
+      text-align: center;
+      font-size: 0.62rem;
+      font-family: sans-serif;
+      font-weight: bold;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+      text-transform: uppercase;
+    }
+
+    /* Combat & Saves */
+    .combat-pill {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      background: #f3e6c0;
+      border: 1.5px solid var(--border-ink);
+      border-radius: 6px;
+      padding: 6px;
+    }
+
+    .combat-pill span.title {
+      font-size: 0.68rem;
+      font-weight: bold;
+      font-family: sans-serif;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .combat-pill .big-val {
+      font-size: 1.35rem;
+      font-weight: bold;
+      font-family: sans-serif;
+      color: var(--accent-crimson);
+      margin: 2px 0;
+    }
+
+    .save-row {
+      display: grid;
+      grid-template-columns: 1.3fr 0.8fr 0.7fr 0.7fr 0.7fr 0.7fr 0.7fr;
+      gap: 4px;
+      align-items: center;
+      margin-bottom: 6px;
+    }
+
+    .save-headers {
+      display: grid;
+      grid-template-columns: 1.3fr 0.8fr 0.7fr 0.7fr 0.7fr 0.7fr 0.7fr;
+      gap: 4px;
+      font-size: 0.58rem;
+      text-align: center;
+      font-family: sans-serif;
+      font-weight: bold;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    /* Weapons */
+    .weapon-card {
+      border: 1.5px solid #8c6d53;
+      background: #f9f0d4;
+      border-radius: 6px;
+      padding: 8px;
+      margin-bottom: 8px;
+    }
+
+    /* Skills */
+    .skill-row {
+      display: grid;
+      grid-template-columns: 22px 1.9fr 0.65fr 0.7fr 0.65fr 0.65fr;
+      gap: 4px;
+      align-items: center;
+      padding: 4px 0;
+      border-bottom: 1px solid rgba(92, 67, 50, 0.2);
+      font-size: 0.8rem;
+    }
+
+    .skill-name {
+      font-weight: 600;
+      line-height: 1.15;
+    }
+
+    .skill-name small {
+      color: var(--text-muted);
+      font-family: sans-serif;
+      font-size: 0.65rem;
+    }
+
+    /* Bottom Navigation */
+    nav.bottom-nav {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--bg-leather);
+      border-top: 2px solid var(--accent-gold);
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      padding-bottom: env(safe-area-inset-bottom);
+      z-index: 150;
+    }
+
+    .nav-btn {
+      background: none;
+      border: none;
+      color: #cbb68d;
+      padding: 9px 4px;
+      font-size: 0.72rem;
+      font-family: sans-serif;
+      font-weight: bold;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      cursor: pointer;
+    }
+
+    .nav-btn.active {
+      color: #fff;
+      background: rgba(197, 155, 39, 0.2);
+      border-top: 3px solid var(--accent-gold);
+    }
+
+    .nav-btn span.ico {
+      font-size: 1.1rem;
+    }
+
+    /* Dice Toast */
+    #dice-toast {
+      position: fixed;
+      top: 64px;
+      left: 50%;
+      transform: translateX(-50%) translateY(-20px);
+      background: #1e110a;
+      color: #f4e8c1;
+      border: 2px solid var(--accent-gold);
+      border-radius: 10px;
+      padding: 10px 18px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.5);
+      z-index: 300;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      text-align: center;
+      min-width: 240px;
+      max-width: 92vw;
+    }
+
+    #dice-toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .crit-20 { color: #4ade80; font-weight: bold; }
+    .crit-1 { color: #f87171; font-weight: bold; }
+
+    /* Modal */
+    .modal-backdrop {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.65);
+      z-index: 400;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-box {
+      background: var(--bg-card);
+      border: 2px solid var(--accent-gold);
+      border-radius: 10px;
+      width: 100%;
+      max-width: 440px;
+      padding: 16px;
+      max-height: 85vh;
+      overflow-y: auto;
+    }
+
+    .btn-action {
+      background: var(--accent-crimson);
+      color: #fff;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-weight: bold;
+      font-family: sans-serif;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .btn-secondary {
+      background: #5c4332;
+      color: #fff;
+      border: none;
+      padding: 8px 12px;
+      border-radius: 6px;
+      font-weight: bold;
+      font-family: sans-serif;
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .saved-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px;
+      border: 1px solid #8c6d53;
+      border-radius: 6px;
+      margin-bottom: 6px;
+      background: #fffdf7;
+    }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="brand">
+    <h1>D&D 3.5e</h1>
+    <span>FICHA</span>
+  </div>
+  <div class="header-actions">
+    <button class="btn-top" onclick="quickRollD20()">🎲 d20</button>
+    <button class="btn-top" onclick="openModal('modal-chars')">📜 Fichas</button>
+  </div>
+</header>
+
+<div id="dice-toast"></div>
+
+<div class="container">
+  <!-- ABA 1: IDENTIDADE & ATRIBUTOS -->
+  <div id="tab-attr" class="tab-panel active">
+    <div class="card">
+      <div class="section-title">Identidade do Personagem</div>
+      <div class="grid-2" style="margin-bottom:8px;">
+        <div class="field">
+          <label>Nome do Personagem</label>
+          <input type="text" data-bind="charName" placeholder="Ex: Tordek">
+        </div>
+        <div class="field">
+          <label>Jogador</label>
+          <input type="text" data-bind="playerName" placeholder="Seu nome">
+        </div>
+      </div>
+      <div class="grid-2" style="margin-bottom:8px;">
+        <div class="field">
+          <label>Classe e Nível</label>
+          <input type="text" data-bind="classLevel" placeholder="Ex: Guerreiro 3">
+        </div>
+        <div class="field">
+          <label>Raça</label>
+          <input type="text" data-bind="race" placeholder="Ex: Anão">
+        </div>
+      </div>
+      <div class="grid-3" style="margin-bottom:8px;">
+        <div class="field">
+          <label>Tendência</label>
+          <input type="text" data-bind="alignment" placeholder="LB, NN, CM...">
+        </div>
+        <div class="field">
+          <label>Divindade</label>
+          <input type="text" data-bind="deity" placeholder="Moradin, Pelor...">
+        </div>
+        <div class="field">
+          <label>Tamanho</label>
+          <select data-bind="size" onchange="recalculateAll()">
+            <option value="4">Minúsculo (+4)</option>
+            <option value="2">Miúdo (+2)</option>
+            <option value="1">Pequeno (+1)</option>
+            <option value="0" selected>Médio (0)</option>
+            <option value="-1">Grande (-1)</option>
+            <option value="-2">Enorme (-2)</option>
+            <option value="-4">Imenso (-4)</option>
+            <option value="-8">Colossal (-8)</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid-4">
+        <div class="field"><label>Idade</label><input type="text" data-bind="age"></div>
+        <div class="field"><label>Sexo</label><input type="text" data-bind="gender"></div>
+        <div class="field"><label>Altura</label><input type="text" data-bind="height"></div>
+        <div class="field"><label>Peso</label><input type="text" data-bind="weight"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">
+        <span>Habilidades (Toque no Mod p/ Rolar)</span>
+      </div>
+      <div class="col-headers">
+        <div>Habilidade</div>
+        <div>Valor</div>
+        <div>Mod</div>
+        <div>Temp</div>
+        <div>Mod Temp</div>
+      </div>
+      <div id="abilities-container"></div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">Deslocamento & Experiência</div>
+      <div class="grid-3">
+        <div class="field"><label>Desloc. Base (m)</label><input type="text" data-bind="speed" value="9m (6 q)"></div>
+        <div class="field"><label>XP Atual</label><input type="number" data-bind="xp" value="0"></div>
+        <div class="field"><label>Próx. Nível</label><input type="number" data-bind="nextXp" value="1000"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ABA 2: COMBATE & RESISTÊNCIAS -->
+  <div id="tab-combat" class="tab-panel">
+    <div class="card">
+      <div class="section-title">Pontos de Vida & Iniciativa</div>
+      <div class="grid-4">
+        <div class="field"><label>PV Totais</label><input type="number" data-bind="hpMax" value="10"></div>
+        <div class="field"><label>PV Atuais</label><input type="number" data-bind="hpCurr" value="10"></div>
+        <div class="field"><label>Dano Contusão</label><input type="number" data-bind="nonlethal" value="0"></div>
+        <div class="field"><label>Redução Dano</label><input type="text" data-bind="dr" placeholder="Ex: 5/magia"></div>
+      </div>
+      <div class="grid-3" style="margin-top:8px;">
+        <div class="combat-pill">
+          <span class="title">Iniciativa Total</span>
+          <div class="big-val rollable" id="init-total" onclick="rollStat('Iniciativa', getInt('init-total'))">+0</div>
+        </div>
+        <div class="field">
+          <label>Mod. Destreza</label>
+          <div class="calc-box" id="init-dex">+0</div>
+        </div>
+        <div class="field">
+          <label>Bônus Outros</label>
+          <input type="number" data-bind="initMisc" value="0" oninput="recalculateAll()">
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">Classe de Armadura (CA)</div>
+      <div class="grid-3" style="margin-bottom:8px;">
+        <div class="combat-pill">
+          <span class="title">CA Total</span>
+          <div class="big-val" id="ac-total">10</div>
+        </div>
+        <div class="combat-pill">
+          <span class="title">CA Toque</span>
+          <div class="big-val" id="ac-touch">10</div>
+        </div>
+        <div class="combat-pill">
+          <span class="title">CA Surpreso</span>
+          <div class="big-val" id="ac-flat">10</div>
+        </div>
+      </div>
+      <div class="grid-4" style="margin-bottom:6px;">
+        <div class="field"><label>Bônus Armad.</label><input type="number" data-bind="acArmor" value="0" oninput="recalculateAll()"></div>
+        <div class="field"><label>Bônus Escudo</label><input type="number" data-bind="acShield" value="0" oninput="recalculateAll()"></div>
+        <div class="field"><label>Des (Aplic.)</label><div class="calc-box" id="ac-dex">+0</div></div>
+        <div class="field"><label>Tamanho</label><div class="calc-box" id="ac-size">+0</div></div>
+      </div>
+      <div class="grid-4">
+        <div class="field"><label>Arm. Natural</label><input type="number" data-bind="acNatural" value="0" oninput="recalculateAll()"></div>
+        <div class="field"><label>Deflexão</label><input type="number" data-bind="acDeflect" value="0" oninput="recalculateAll()"></div>
+        <div class="field"><label>Outros</label><input type="number" data-bind="acMisc" value="0" oninput="recalculateAll()"></div>
+        <div class="field"><label>Des Máx / Pen.</label>
+          <div style="display:flex; gap:3px;">
+            <input type="number" data-bind="maxDex" placeholder="∞" title="Destreza Máxima" oninput="recalculateAll()">
+            <input type="number" data-bind="armorCheckPen" value="0" title="Penalidade de Armadura" oninput="recalculateAll()">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">Testes de Resistência</div>
+      <div class="save-headers">
+        <div>Teste</div>
+        <div>Total</div>
+        <div>Base</div>
+        <div>Atrib</div>
+        <div>Mág</div>
+        <div>Out</div>
+        <div>Temp</div>
+      </div>
+      <div id="saves-container"></div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">Ataque Base & Agarrar</div>
+      <div class="grid-4">
+        <div class="field"><label>BBA</label><input type="number" data-bind="bab" value="0" oninput="recalculateAll()"></div>
+        <div class="field"><label>Resist. Magia</label><input type="number" data-bind="sr" value="0"></div>
+        <div class="field"><label>Mod. Agarrar</label><div class="calc-box rollable" id="grapple-total" onclick="rollStat('Agarrar', getInt('grapple-total'))">+0</div></div>
+        <div class="field"><label>Agarrar Outros</label><input type="number" data-bind="grappleMisc" value="0" oninput="recalculateAll()"></div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="section-title">
+        <span>Armas & Ataques</span>
+        <button class="btn-top" style="padding:2px 8px;" onclick="addWeapon()">+ Arma</button>
+      </div>
+      <div id="weapons-container"></div>
+    </div>
+  </div>
+
+  <!-- ABA 3: PERÍCIAS -->
+  <div id="tab-skills" class="tab-panel">
+    <div class="card">
+      <div class="section-title">
+        <span>Perícias (D&D 3.5e)</span>
+        <span id="skill-points-summary" style="font-size:0.72rem; color:#f4e8c1;">Graduações: 0</span>
+      </div>
+      <div style="margin-bottom:8px; display:flex; gap:6px; align-items:center;">
+        <input type="text" id="skill-filter" placeholder="Filtrar perícia..." oninput="filterSkills()">
+        <span style="font-size:0.68rem; color:var(--text-muted); white-space:nowrap;">† Pen. Armad: <strong id="pen-display">0</strong></span>
+      </div>
+      <div style="display:grid; grid-template-columns:22px 1.9fr 0.65fr 0.7fr 0.65fr 0.65fr; gap:4px; font-size:0.6rem; font-weight:bold; font-family:sans-serif; color:var(--text-muted); text-align:center; padding-bottom:4px; border-bottom:2px solid var(--border-ink);">
+        <div>C</div>
+        <div style="text-align:left;">Perícia (Atrib)</div>
+        <div>Total</div>
+        <div>Grad</div>
+        <div>Atrib</div>
+        <div>Out</div>
+      </div>
+      <div id="skills-container"></div>
+    </div>
+  </div>
+
+  <!-- ABA 4: TALENTOS, EQUIPAMENTOS & MAGIAS -->
+  <div id="tab-gear" class="tab-panel">
+    <div class="card">
+      <div class="section-title">Talentos & Habilidades de Classe/Raça</div>
+      <textarea rows="5" data-bind="feats" placeholder="Liste seus talentos (ex: Ataque Poderoso, Trespassar, Foco em Arma) e habilidades especiais..."></textarea>
+    </div>
+
+    <div class="card">
+      <div class="section-title">Dinheiro & Equipamentos</div>
+      <div class="grid-4" style="margin-bottom:8px;">
+        <div class="field"><label>PC (Cobre)</label><input type="number" data-bind="cp" value="0"></div>
+        <div class="field"><label>PP (Prata)</label><input type="number" data-bind="sp" value="0"></div>
+        <div class="field"><label>PO (Ouro)</label><input type="number" data-bind="gp" value="0"></div>
+        <div class="field"><label>PL (Platina)</label><input type="number" data-bind="pp" value="0"></div>
+      </div>
+      <textarea rows="5" data-bind="equipment" placeholder="Mochila, poções, corda, rações, itens mágicos..."></textarea>
+    </div>
+
+    <div class="card">
+      <div class="section-title">Magias & CD de Resistência</div>
+      <div class="grid-3" style="margin-bottom:8px;">
+        <div class="field">
+          <label>Atributo Conj.</label>
+          <select data-bind="spellAbility" onchange="recalculateAll()">
+            <option value="int">Inteligência (Mago)</option>
+            <option value="wis">Sabedoria (Clérigo/Druida)</option>
+            <option value="cha">Carisma (Feiticeiro/Bardo)</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>CD Base (10 + Mod)</label>
+          <div class="calc-box" id="spell-dc-base">10</div>
+        </div>
+        <div class="field">
+          <label>Falha Magia Arcana</label>
+          <input type="text" data-bind="arcaneFailure" placeholder="0%">
+        </div>
+      </div>
+      <textarea rows="6" data-bind="spells" placeholder="Nível 0: Detectar Magia, Luz...&#10;Nível 1: Mísseis Mágicos, Armadura Arcana..."></textarea>
+    </div>
+
+    <div class="card">
+      <div class="section-title">Idiomas & Anotações</div>
+      <textarea rows="3" data-bind="notes" placeholder="Idiomas conhecidos, história, contatos..."></textarea>
+    </div>
+  </div>
+</div>
+
+<!-- Navegação Inferior -->
+<nav class="bottom-nav">
+  <button class="nav-btn active" onclick="switchTab('tab-attr', this)">
+    <span class="ico">🛡️</span><span>Atributos</span>
+  </button>
+  <button class="nav-btn" onclick="switchTab('tab-combat', this)">
+    <span class="ico">⚔️</span><span>Combate</span>
+  </button>
+  <button class="nav-btn" onclick="switchTab('tab-skills', this)">
+    <span class="ico">📜</span><span>Perícias</span>
+  </button>
+  <button class="nav-btn" onclick="switchTab('tab-gear', this)">
+    <span class="ico">🎒</span><span>Itens/Magia</span>
+  </button>
+</nav>
+
+<!-- Modal Gerenciar Fichas -->
+<div id="modal-chars" class="modal-backdrop" onclick="if(event.target===this) closeModal('modal-chars')">
+  <div class="modal-box">
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:10px;">
+      <strong style="font-size:1.05rem;">Gerenciar Personagens</strong>
+      <button class="btn-secondary" onclick="closeModal('modal-chars')">Fechar</button>
+    </div>
+    <div style="display:flex; gap:6px; flex-wrap:wrap; margin-bottom:12px;">
+      <button class="btn-action" onclick="saveCurrentToLibrary()">💾 Salvar Atual</button>
+      <button class="btn-secondary" onclick="newBlankCharacter()">✨ Nova Ficha</button>
+      <button class="btn-secondary" onclick="exportJSON()">⬇️ Exportar JSON</button>
+      <label class="btn-secondary" style="cursor:pointer;">
+        ⬆️ Importar
+        <input type="file" accept=".json" style="display:none;" onchange="importJSON(event)">
+      </label>
+    </div>
+    <div id="saved-chars-list"></div>
+  </div>
+</div>
+
+<script>
+  const ABILITIES = [
+    { key: 'str', abbr: 'FOR', name: 'Força' },
+    { key: 'dex', abbr: 'DES', name: 'Destreza' },
+    { key: 'con', abbr: 'CON', name: 'Constituição' },
+    { key: 'int', abbr: 'INT', name: 'Inteligência' },
+    { key: 'wis', abbr: 'SAB', name: 'Sabedoria' },
+    { key: 'cha', abbr: 'CAR', name: 'Carisma' }
+  ];
+
+  const SAVES = [
+    { key: 'fort', name: 'Fortitude', ab: 'con' },
+    { key: 'ref', name: 'Reflexos', ab: 'dex' },
+    { key: 'will', name: 'Vontade', ab: 'wis' }
+  ];
+
+  const SKILLS_35 = [
+    { id: 'abrir_fechaduras', name: 'Abrir Fechaduras', ab: 'dex', trained: true, acp: false },
+    { id: 'acrobacia', name: 'Acrobacia', ab: 'dex', trained: true, acp: true },
+    { id: 'adestrar_animais', name: 'Adestrar Animais', ab: 'cha', trained: true, acp: false },
+    { id: 'arte_fuga', name: 'Arte da Fuga', ab: 'dex', trained: false, acp: true },
+    { id: 'atuacao', name: 'Atuação', ab: 'cha', trained: false, acp: false },
+    { id: 'avaliacao', name: 'Avaliação', ab: 'int', trained: false, acp: false },
+    { id: 'blefar', name: 'Blefar', ab: 'cha', trained: false, acp: false },
+    { id: 'cavalgar', name: 'Cavalgar', ab: 'dex', trained: false, acp: false },
+    { id: 'concentracao', name: 'Concentração', ab: 'con', trained: false, acp: false },
+    { id: 'conhecimento_arcano', name: 'Conhecimento (Arcano)', ab: 'int', trained: true, acp: false },
+    { id: 'conhecimento_religiao', name: 'Conhecimento (Religião)', ab: 'int', trained: true, acp: false },
+    { id: 'conhecimento_natureza', name: 'Conhecimento (Natureza)', ab: 'int', trained: true, acp: false },
+    { id: 'conhecimento_local', name: 'Conhecimento (Local)', ab: 'int', trained: true, acp: false },
+    { id: 'conhecimento_outros', name: 'Conhecimento (Outros)', ab: 'int', trained: true, acp: false },
+    { id: 'cura', name: 'Cura', ab: 'wis', trained: false, acp: false },
+    { id: 'decifrar_escrita', name: 'Decifrar Escrita', ab: 'int', trained: true, acp: false },
+    { id: 'diplomacia', name: 'Diplomacia', ab: 'cha', trained: false, acp: false },
+    { id: 'disfarces', name: 'Disfarces', ab: 'cha', trained: false, acp: false },
+    { id: 'equilibrio', name: 'Equilíbrio', ab: 'dex', trained: false, acp: true },
+    { id: 'escalar', name: 'Escalar', ab: 'str', trained: false, acp: true },
+    { id: 'esconderse', name: 'Esconder-se', ab: 'dex', trained: false, acp: true, hideSize: true },
+    { id: 'falsificacao', name: 'Falsificação', ab: 'int', trained: false, acp: false },
+    { id: 'furtividade', name: 'Furtividade', ab: 'dex', trained: false, acp: true },
+    { id: 'identificar_magia', name: 'Identificar Magia (Spellcraft)', ab: 'int', trained: true, acp: false },
+    { id: 'intimidacao', name: 'Intimidação', ab: 'cha', trained: false, acp: false },
+    { id: 'natacao', name: 'Natação', ab: 'str', trained: false, acp: true, doubleAcp: true },
+    { id: 'observar', name: 'Observar', ab: 'wis', trained: false, acp: false },
+    { id: 'obter_informacao', name: 'Obter Informação', ab: 'cha', trained: false, acp: false },
+    { id: 'oficios', name: 'Ofícios', ab: 'int', trained: false, acp: false },
+    { id: 'operar_mecanismo', name: 'Operar Mecanismo', ab: 'int', trained: true, acp: false },
+    { id: 'ouvir', name: 'Ouvir', ab: 'wis', trained: false, acp: false },
+    { id: 'prestidigitacao', name: 'Prestidigitação', ab: 'dex', trained: true, acp: true },
+    { id: 'procurar', name: 'Procurar', ab: 'int', trained: false, acp: false },
+    { id: 'profissao', name: 'Profissão', ab: 'wis', trained: true, acp: false },
+    { id: 'saltar', name: 'Saltar', ab: 'str', trained: false, acp: true },
+    { id: 'sentir_motivacao', name: 'Sentir Motivação', ab: 'wis', trained: false, acp: false },
+    { id: 'sobrevivencia', name: 'Sobrevivência', ab: 'wis', trained: false, acp: false },
+    { id: 'usar_cordas', name: 'Usar Cordas', ab: 'dex', trained: false, acp: false },
+    { id: 'usar_instr_magico', name: 'Usar Instrumento Mágico', ab: 'cha', trained: true, acp: false }
+  ];
+
+  let state = {
+    abilities: { str: 10, dex: 10, con: 10, int: 10, wis: 10, cha: 10 },
+    tempAbilities: { str: '', dex: '', con: '', int: '', wis: '', cha: '' },
+    saves: {
+      fort: { base: 0, magic: 0, misc: 0, temp: 0 },
+      ref: { base: 0, magic: 0, misc: 0, temp: 0 },
+      will: { base: 0, magic: 0, misc: 0, temp: 0 }
+    },
+    skills: {},
+    weapons: [
+      { name: 'Espada Longa', type: 'melee', bonus: 0, damage: '1d8', crit: '19-20/x2', range: '—' }
+    ]
+  };
+
+  function calcMod(score) {
+    const n = parseInt(score, 10);
+    if (isNaN(n)) return 0;
+    return Math.floor((n - 10) / 2);
+  }
+
+  function fmtMod(val) {
+    return val >= 0 ? `+${val}` : `${val}`;
+  }
+
+  function getInt(id) {
+    const el = document.getElementById(id);
+    return el ? (parseInt(el.textContent, 10) || 0) : 0;
+  }
+
+  function getEffectiveMod(abKey) {
+    const temp = state.tempAbilities[abKey];
+    if (temp !== '' && temp !== null && !isNaN(parseInt(temp, 10))) {
+      return calcMod(temp);
+    }
+    return calcMod(state.abilities[abKey]);
+  }
+
+  function buildUI() {
+    const abCont = document.getElementById('abilities-container');
+    abCont.innerHTML = ABILITIES.map(a => `
+      <div class="ability-row">
+        <div class="ability-tag">
+          <strong>${a.abbr}</strong>
+          <small>${a.name}</small>
+        </div>
+        <input type="number" id="ab-${a.key}" value="${state.abilities[a.key]}" oninput="updateAbility('${a.key}', this.value)">
+        <div class="calc-box rollable" id="mod-${a.key}" onclick="rollStat('${a.name}', getEffectiveMod('${a.key}'))">+0</div>
+        <input type="number" id="temp-${a.key}" value="${state.tempAbilities[a.key]}" placeholder="-" oninput="updateTempAbility('${a.key}', this.value)">
+        <div class="calc-box rollable" id="tmod-${a.key}" onclick="rollStat('${a.name} (Temp)', getEffectiveMod('${a.key}'))">-</div>
+      </div>
+    `).join('');
+
+    const saveCont = document.getElementById('saves-container');
+    saveCont.innerHTML = SAVES.map(s => `
+      <div class="save-row">
+        <div style="font-weight:bold; font-size:0.78rem;">${s.name}<br><small style="color:var(--text-muted); font-family:sans-serif;">(${s.ab.toUpperCase()})</small></div>
+        <div class="calc-box rollable" id="save-tot-${s.key}" onclick="rollStat('${s.name}', getInt('save-tot-${s.key}'))">+0</div>
+        <input type="number" id="save-base-${s.key}" value="${state.saves[s.key].base}" oninput="updateSave('${s.key}','base',this.value)">
+        <div class="calc-box" id="save-ab-${s.key}">+0</div>
+        <input type="number" id="save-magic-${s.key}" value="${state.saves[s.key].magic}" oninput="updateSave('${s.key}','magic',this.value)">
+        <input type="number" id="save-misc-${s.key}" value="${state.saves[s.key].misc}" oninput="updateSave('${s.key}','misc',this.value)">
+        <input type="number" id="save-temp-${s.key}" value="${state.saves[s.key].temp}" oninput="updateSave('${s.key}','temp',this.value)">
+      </div>
+    `).join('');
+
+    const skCont = document.getElementById('skills-container');
+    skCont.innerHTML = SKILLS_35.map(sk => {
+      const sData = state.skills[sk.id] || { cs: false, ranks: 0, misc: 0 };
+      const marks = `${sk.trained ? '■' : ''}${sk.acp ? (sk.doubleAcp ? '††' : '†') : ''}`;
+      return `
+        <div class="skill-row" data-skill-name="${sk.name.toLowerCase()}">
+          <input type="checkbox" ${sData.cs ? 'checked' : ''} onchange="updateSkill('${sk.id}','cs',this.checked)">
+          <div class="skill-name">${sk.name} <small>(${sk.ab.toUpperCase()}) ${marks}</small></div>
+          <div class="calc-box rollable" id="sk-tot-${sk.id}" onclick="rollStat('${sk.name}', getInt('sk-tot-${sk.id}'))">+0</div>
+          <input type="number" step="0.5" value="${sData.ranks}" oninput="updateSkill('${sk.id}','ranks',this.value)">
+          <div class="calc-box" id="sk-ab-${sk.id}">+0</div>
+          <input type="number" value="${sData.misc}" oninput="updateSkill('${sk.id}','misc',this.value)">
+        </div>
+      `;
+    }).join('');
+
+    renderWeapons();
+  }
+
+  function renderWeapons() {
+    const wCont = document.getElementById('weapons-container');
+    wCont.innerHTML = state.weapons.map((w, idx) => `
+      <div class="weapon-card">
+        <div style="display:flex; gap:6px; margin-bottom:6px;">
+          <input type="text" value="${w.name}" placeholder="Nome da Arma" oninput="updateWeapon(${idx},'name',this.value)" style="font-weight:bold;">
+          <select onchange="updateWeapon(${idx},'type',this.value)" style="max-width:125px;">
+            <option value="melee" ${w.type==='melee'?'selected':''}>Corpo-a-Corpo (FOR)</option>
+            <option value="ranged" ${w.type==='ranged'?'selected':''}>Distância (DES)</option>
+          </select>
+          <button class="btn-secondary" style="padding:4px 8px;" onclick="removeWeapon(${idx})">✕</button>
+        </div>
+        <div class="grid-4">
+          <div class="field">
+            <label>Ataque (d20)</label>
+            <div class="calc-box rollable" id="wp-atk-${idx}" onclick="rollStat('${w.name || 'Ataque'} (Ataque)', getInt('wp-atk-${idx}'))">+0</div>
+          </div>
+          <div class="field">
+            <label>Bônus Atq</label>
+            <input type="number" value="${w.bonus}" oninput="updateWeapon(${idx},'bonus',this.value)">
+          </div>
+          <div class="field">
+            <label>Dano (Toque 🎲)</label>
+            <div style="display:flex; gap:3px;">
+              <input type="text" value="${w.damage}" placeholder="1d8" oninput="updateWeapon(${idx},'damage',this.value)" style="padding:6px 4px; text-align:center; font-weight:bold;">
+              <button class="btn-dmg-roll" title="Rolar Dano" onclick="rollWeaponDamage(${idx})">🎲</button>
+            </div>
+          </div>
+          <div class="field">
+            <label>Crítico / Alcance</label>
+            <input type="text" value="${w.crit}" oninput="updateWeapon(${idx},'crit',this.value)" style="text-align:center;">
+          </div>
+        </div>
+      </div>
+    `).join('');
+    recalculateAll();
+  }
+
+  function addWeapon() {
+    state.weapons.push({ name: 'Nova Arma', type: 'melee', bonus: 0, damage: '1d6', crit: '20/x2', range: '—' });
+    renderWeapons();
+    autoSave();
+  }
+
+  function removeWeapon(idx) {
+    state.weapons.splice(idx, 1);
+    renderWeapons();
+    autoSave();
+  }
+
+  function updateWeapon(idx, field, val) {
+    state.weapons[idx][field] = field === 'bonus' ? (parseInt(val, 10) || 0) : val;
+    recalculateAll();
+    autoSave();
+  }
+
+  function rollWeaponDamage(idx) {
+    const w = state.weapons[idx];
+    if (!w) return;
+    const expr = (w.damage || '').trim();
+    const label = `${w.name || 'Arma'} — Dano`;
+
+    if (!expr) {
+      showToast(label, '0', 'Informe os dados no campo Dano (ex: 1d8)');
+      return;
+    }
+
+    const clean = expr.replace(/\s+/g, '');
+    const tokenRegex = /([+-]?)(\d+d\d+|\d+)/gi;
+    let match;
+    let total = 0;
+    let parts = [];
+    let matchedLength = 0;
+
+    while ((match = tokenRegex.exec(clean)) !== null) {
+      matchedLength += match[0].length;
+      const sign = match[1] === '-' ? -1 : 1;
+      const token = match[2].toLowerCase();
+
+      if (token.includes('d')) {
+        const [countStr, sidesStr] = token.split('d');
+        const count = parseInt(countStr, 10);
+        const sides = parseInt(sidesStr, 10);
+        if (count > 0 && sides > 0 && count <= 100) {
+          let rolls = [];
+          let subTotal = 0;
+          for (let i = 0; i < count; i++) {
+            const r = Math.floor(Math.random() * sides) + 1;
+            rolls.push(r);
+            subTotal += r;
+          }
+          total += sign * subTotal;
+          const prefix = sign === -1 ? '-' : (parts.length > 0 ? '+' : '');
+          parts.push(`${prefix}${count}d${sides}[${rolls.join(',')}]`);
+        }
+      } else {
+        const num = parseInt(token, 10);
+        total += sign * num;
+        const prefix = sign === -1 ? '-' : (parts.length > 0 ? '+' : '');
+        parts.push(`${prefix}${num}`);
+      }
+    }
+
+    const hasExplicitFlatMod = /[+-]\d+(?!d)/i.test(clean);
+    const strMod = getEffectiveMod('str');
+    if (w.type === 'melee' && !hasExplicitFlatMod && strMod !== 0 && matchedLength === clean.length) {
+      total += strMod;
+      parts.push(`${strMod > 0 ? '+' : ''}${strMod} (FOR)`);
+    }
+
+    if (matchedLength !== clean.length || parts.length === 0) {
+      showToast(label, expr, 'Formato inválido. Use ex: 1d8 ou 2d6+3');
+      return;
+    }
+
+    showToast(label, `${total} de dano`, parts.join(' '));
+  }
+
+  function updateAbility(key, val) {
+    state.abilities[key] = parseInt(val, 10) || 10;
+    recalculateAll();
+    autoSave();
+  }
+
+  function updateTempAbility(key, val) {
+    state.tempAbilities[key] = val;
+    recalculateAll();
+    autoSave();
+  }
+
+  function updateSave(key, field, val) {
+    state.saves[key][field] = parseInt(val, 10) || 0;
+    recalculateAll();
+    autoSave();
+  }
+
+  function updateSkill(id, field, val) {
+    if (!state.skills[id]) state.skills[id] = { cs: false, ranks: 0, misc: 0 };
+    if (field === 'cs') state.skills[id].cs = val;
+    else state.skills[id][field] = parseFloat(val) || 0;
+    recalculateAll();
+    autoSave();
+  }
+
+  function getBoundVal(name) {
+    const el = document.querySelector(`[data-bind="${name}"]`);
+    return el ? el.value : '';
+  }
+
+  function recalculateAll() {
+    ABILITIES.forEach(a => {
+      const baseMod = calcMod(state.abilities[a.key]);
+      document.getElementById(`mod-${a.key}`).textContent = fmtMod(baseMod);
+      const tVal = state.tempAbilities[a.key];
+      const tEl = document.getElementById(`tmod-${a.key}`);
+      if (tVal !== '' && tVal !== null && !isNaN(parseInt(tVal, 10))) {
+        tEl.textContent = fmtMod(calcMod(tVal));
+      } else {
+        tEl.textContent = '-';
+      }
+    });
+
+    const strMod = getEffectiveMod('str');
+    const dexMod = getEffectiveMod('dex');
+    const intMod = getEffectiveMod('int');
+    const wisMod = getEffectiveMod('wis');
+    const chaMod = getEffectiveMod('cha');
+
+    const sizeMod = parseInt(getBoundVal('size'), 10) || 0;
+    const bab = parseInt(getBoundVal('bab'), 10) || 0;
+
+    const initMisc = parseInt(getBoundVal('initMisc'), 10) || 0;
+    document.getElementById('init-dex').textContent = fmtMod(dexMod);
+    document.getElementById('init-total').textContent = fmtMod(dexMod + initMisc);
+
+    const acArmor = parseInt(getBoundVal('acArmor'), 10) || 0;
+    const acShield = parseInt(getBoundVal('acShield'), 10) || 0;
+    const acNatural = parseInt(getBoundVal('acNatural'), 10) || 0;
+    const acDeflect = parseInt(getBoundVal('acDeflect'), 10) || 0;
+    const acMisc = parseInt(getBoundVal('acMisc'), 10) || 0;
+    const maxDexRaw = getBoundVal('maxDex');
+    const maxDex = (maxDexRaw !== '' && !isNaN(parseInt(maxDexRaw, 10))) ? parseInt(maxDexRaw, 10) : 99;
+    const appliedDex = Math.min(dexMod, maxDex);
+
+    document.getElementById('ac-dex').textContent = fmtMod(appliedDex);
+    document.getElementById('ac-size').textContent = fmtMod(sizeMod);
+
+    const acTotal = 10 + acArmor + acShield + appliedDex + sizeMod + acNatural + acDeflect + acMisc;
+    const acTouch = 10 + appliedDex + sizeMod + acDeflect + acMisc;
+    const acFlat = 10 + acArmor + acShield + Math.min(0, appliedDex) + sizeMod + acNatural + acDeflect + acMisc;
+
+    document.getElementById('ac-total').textContent = acTotal;
+    document.getElementById('ac-touch').textContent = acTouch;
+    document.getElementById('ac-flat').textContent = acFlat;
+
+    SAVES.forEach(s => {
+      const abMod = getEffectiveMod(s.ab);
+      document.getElementById(`save-ab-${s.key}`).textContent = fmtMod(abMod);
+      const sv = state.saves[s.key];
+      const tot = (parseInt(sv.base,10)||0) + abMod + (parseInt(sv.magic,10)||0) + (parseInt(sv.misc,10)||0) + (parseInt(sv.temp,10)||0);
+      document.getElementById(`save-tot-${s.key}`).textContent = fmtMod(tot);
+    });
+
+    const grappleMisc = parseInt(getBoundVal('grappleMisc'), 10) || 0;
+    const grappleSizeMap = { 4: -12, 2: -8, 1: -4, 0: 0, '-1': 4, '-2': 8, '-4': 12, '-8': 16 };
+    const specialSize = grappleSizeMap[String(sizeMod)] || 0;
+    document.getElementById('grapple-total').textContent = fmtMod(bab + strMod + specialSize + grappleMisc);
+
+    state.weapons.forEach((w, idx) => {
+      const el = document.getElementById(`wp-atk-${idx}`);
+      if (el) {
+        const abBonus = w.type === 'ranged' ? dexMod : strMod;
+        const atk = bab + abBonus + sizeMod + (parseInt(w.bonus, 10) || 0);
+        el.textContent = fmtMod(atk);
+      }
+    });
+
+    const acp = -Math.abs(parseInt(getBoundVal('armorCheckPen'), 10) || 0);
+    document.getElementById('pen-display').textContent = acp;
+    let totalRanks = 0;
+
+    SKILLS_35.forEach(sk => {
+      const sData = state.skills[sk.id] || { cs: false, ranks: 0, misc: 0 };
+      const abMod = getEffectiveMod(sk.ab);
+      document.getElementById(`sk-ab-${sk.id}`).textContent = fmtMod(abMod);
+
+      const ranks = parseFloat(sData.ranks) || 0;
+      totalRanks += ranks;
+      const misc = parseInt(sData.misc, 10) || 0;
+      const pen = sk.acp ? (sk.doubleAcp ? acp * 2 : acp) : 0;
+      const hideBonus = sk.hideSize ? (sizeMod * 4) : 0;
+
+      const total = Math.floor(ranks) + abMod + misc + pen + hideBonus;
+      document.getElementById(`sk-tot-${sk.id}`).textContent = fmtMod(total);
+    });
+    document.getElementById('skill-points-summary').textContent = `Graduações: ${totalRanks}`;
+
+    const spellAb = getBoundVal('spellAbility') || 'int';
+    const spellMod = spellAb === 'wis' ? wisMod : (spellAb === 'cha' ? chaMod : intMod);
+    document.getElementById('spell-dc-base').textContent = `${10 + spellMod} + Nível`;
+  }
+
+  function filterSkills() {
+    const q = document.getElementById('skill-filter').value.toLowerCase().trim();
+    document.querySelectorAll('.skill-row').forEach(row => {
+      const name = row.getAttribute('data-skill-name');
+      row.style.display = name.includes(q) ? 'grid' : 'none';
+    });
+  }
+
+  // Dice Toast
+  let toastTimeout;
+  function showToast(label, mainText, detailText, extraHtml = '') {
+    const toast = document.getElementById('dice-toast');
+    toast.innerHTML = `
+      <div style="font-size:0.75rem; color:#d6c39c;">${label}</div>
+      <div style="font-size:1.3rem; font-weight:bold;">${mainText} ${extraHtml}</div>
+      <div style="font-size:0.78rem; color:#e6d5a7; margin-top:2px;">${detailText}</div>
+    `;
+    toast.classList.add('show');
+    clearTimeout(toastTimeout);
+    toastTimeout = setTimeout(() => toast.classList.remove('show'), 3600);
+  }
+
+  function rollStat(label, mod) {
+    const d20 = Math.floor(Math.random() * 20) + 1;
+    const total = d20 + mod;
+    let badge = '';
+    if (d20 === 20) badge = '<span class="crit-20">[20 NATURAL!]</span>';
+    if (d20 === 1) badge = '<span class="crit-1">[1 NATURAL!]</span>';
+    showToast(label, `${total}`, `d20: ${d20} ${fmtMod(mod)}`, badge);
+  }
+
+  function quickRollD20() {
+    rollStat('Rolagem Rápida d20', 0);
+  }
+
+  function switchTab(tabId, btn) {
+    document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(tabId).classList.add('active');
+    btn.classList.add('active');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }
+
+  function collectFullData() {
+    const fields = {};
+    document.querySelectorAll('[data-bind]').forEach(el => {
+      fields[el.getAttribute('data-bind')] = el.value;
+    });
+    return { fields, state };
+  }
+
+  function applyFullData(data) {
+    if (!data) return;
+    if (data.state) {
+      state = Object.assign(state, data.state);
+    }
+    buildUI();
+    if (data.fields) {
+      Object.entries(data.fields).forEach(([k, v]) => {
+        const el = document.querySelector(`[data-bind="${k}"]`);
+        if (el) el.value = v;
+      });
+    }
+    recalculateAll();
+  }
+
+  function autoSave() {
+    localStorage.setItem('dnd35_autosave', JSON.stringify(collectFullData()));
+  }
+
+  document.addEventListener('input', (e) => {
+    if (e.target.hasAttribute('data-bind')) {
+      autoSave();
+    }
+  });
+
+  function openModal(id) {
+    renderSavedList();
+    document.getElementById(id).classList.add('open');
+  }
+
+  function closeModal(id) {
+    document.getElementById(id).classList.remove('open');
+  }
+
+  function getLibrary() {
+    try { return JSON.parse(localStorage.getItem('dnd35_library') || '[]'); }
+    catch { return []; }
+  }
+
+  function saveCurrentToLibrary() {
+    const data = collectFullData();
+    const name = data.fields.charName || 'Personagem Sem Nome';
+    const cls = data.fields.classLevel || 'Nível 1';
+    const lib = getLibrary();
+    lib.unshift({ id: Date.now(), name, cls, data });
+    localStorage.setItem('dnd35_library', JSON.stringify(lib));
+    renderSavedList();
+    alert(`Ficha de "${name}" salva!`);
+  }
+
+  function loadFromLibrary(id) {
+    const item = getLibrary().find(x => x.id === id);
+    if (item) {
+      applyFullData(item.data);
+      autoSave();
+      closeModal('modal-chars');
+    }
+  }
+
+  function deleteFromLibrary(id) {
+    const lib = getLibrary().filter(x => x.id !== id);
+    localStorage.setItem('dnd35_library', JSON.stringify(lib));
+    renderSavedList();
+  }
+
+  function renderSavedList() {
+    const list = document.getElementById('saved-chars-list');
+    const lib = getLibrary();
+    if (!lib.length) {
+      list.innerHTML = '<p style="font-size:0.85rem; color:var(--text-muted);">Nenhuma ficha salva ainda.</p>';
+      return;
+    }
+    list.innerHTML = lib.map(item => `
+      <div class="saved-item">
+        <div>
+          <strong>${item.name}</strong><br>
+          <small style="color:var(--text-muted);">${item.cls}</small>
+        </div>
+        <div style="display:flex; gap:5px;">
+          <button class="btn-action" onclick="loadFromLibrary(${item.id})">Abrir</button>
+          <button class="btn-secondary" onclick="deleteFromLibrary(${item.id})">🗑️</button>
+        </div>
+      </div>
+    `).join('');
+  }
+
+  function newBlankCharacter() {
+    if (!confirm('Criar uma nova ficha em branco?')) return;
+    localStorage.removeItem('dnd35_autosave');
+    location.reload();
+  }
+
+  function exportJSON() {
+    const dataStr = JSON.stringify(collectFullData(), null, 2);
+    const blob = new Blob([dataStr], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    const name = (getBoundVal('charName') || 'ficha-dnd35').toLowerCase().replace(/\s+/g, '-');
+    a.href = url;
+    a.download = `${name}.json`;
+    a.click();
+  }
+
+  function importJSON(event) {
+    const file = event.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = (e) => {
+      try {
+        const parsed = JSON.parse(e.target.result);
+        applyFullData(parsed);
+        autoSave();
+        closeModal('modal-chars');
+        alert('Ficha importada com sucesso!');
+      } catch {
+        alert('Arquivo JSON inválido.');
+      }
+    };
+    reader.readAsText(file);
+  }
+
+  if ('serviceWorker' in navigator) {
+    window.addEventListener('load', () => {
+      navigator.serviceWorker.register('./sw.js').catch(() => {});
+    });
+  }
+
+  buildUI();
+  const saved = localStorage.getItem('dnd35_autosave');
+  if (saved) {
+    try { applyFullData(JSON.parse(saved)); } catch {}
+  } else {
+    recalculateAll();
+  }
+</script>
+</body>
+</html>

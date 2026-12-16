@@ -1,0 +1,9 @@
+{
+  "appId": "com.rpg.fichadnd35",
+  "appName": "Ficha D&D 3.5",
+  "webDir": "www",
+  "bundledWebRuntime": false,
+  "android": {
+    "backgroundColor": "#2c1b12"
+  }
+}
