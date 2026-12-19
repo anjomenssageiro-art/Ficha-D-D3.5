@@ -1297,13 +1297,45 @@
 
   function exportJSON() {
     const dataStr = JSON.stringify(collectFullData(), null, 2);
-    const blob = new Blob([dataStr], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    const name = (getBoundVal('charName') || 'ficha-dnd35').toLowerCase().replace(/\s+/g, '-');
-    a.href = url;
-    a.download = `${name}.json`;
-    a.click();
+    const charName = (getBoundVal('charName') || 'ficha-dnd35')
+      .toLowerCase()
+      .normalize('NFD')
+      .replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9]+/g, '-')
+      .replace(/^-|-$/g, '') || 'ficha-dnd35';
+    const fileName = `${charName}.json`;
+
+    try {
+      const blob = new Blob([dataStr], { type: 'application/json;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = fileName;
+      a.style.display = 'none';
+      document.body.appendChild(a);
+      a.click();
+
+      setTimeout(() => {
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }, 1500);
+    } catch (err) {
+      console.warn('Download direto bloqueado, exibindo JSON:', err);
+    }
+
+    // Se o navegador/WebView bloquear download de blob, permite copiar ou baixar via data URI
+    if (window.navigator && /wv|Android.*Version/i.test(navigator.userAgent)) {
+      try {
+        const dataUri = 'data:application/json;charset=utf-8,' + encodeURIComponent(dataStr);
+        const fallbackLink = document.createElement('a');
+        fallbackLink.href = dataUri;
+        fallbackLink.download = fileName;
+        fallbackLink.style.display = 'none';
+        document.body.appendChild(fallbackLink);
+        fallbackLink.click();
+        setTimeout(() => document.body.removeChild(fallbackLink), 1000);
+      } catch (e) {}
+    }
   }
 
   function importJSON(event) {
